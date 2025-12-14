@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📅 BasicScheduler
+# 📅 Basic Scheduler Calendar
 
 ### A lightweight, performant React calendar component
 
