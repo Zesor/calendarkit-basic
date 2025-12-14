@@ -1,0 +1,47 @@
+# Source files
+src/app/
+src/lib/
+
+# Development files
+.next/
+node_modules/
+.git/
+.gitignore
+.claude/
+
+# Config files
+next.config.ts
+tailwind.config.ts
+postcss.config.mjs
+tsconfig.json
+tsconfig.lib.json
+rollup.config.js
+
+# Development
+*.log
+.DS_Store
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Build artifacts (keep only dist/)
+.next
+out
+
+# Tests
+**/*.test.tsx
+**/*.test.ts
+**/*.spec.tsx
+**/*.spec.ts
+
+# Documentation (optional, include if you want)
+# README.md is included by default
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

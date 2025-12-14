@@ -1,0 +1,71 @@
+{
+  "name": "calendarkit-basic",
+  "version": "0.1.0",
+  "description": "A lightweight, performant React calendar component with Month, Week, and Day views",
+  "main": "dist/index.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:lib": "rollup -c",
+    "start": "next start",
+    "lint": "next lint",
+    "prepublishOnly": "npm run build:lib"
+  },
+  "keywords": [
+    "react calendar",
+    "calendar",
+    "scheduler",
+    "datepicker",
+    "events",
+    "typescript",
+    "ui-component",
+    "calendarkit"
+  ],
+  "author": "CalendarKit Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Zesor/calendarkit-basic.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Zesor/calendarkit-basic/issues"
+  },
+  "homepage": "https://calendarkit.io",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.13.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.469.0",
+    "tailwind-merge": "^2.6.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^28.0.9",
+    "@rollup/plugin-node-resolve": "^15.3.1",
+    "@rollup/plugin-typescript": "^12.3.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "next": "^15.1.0",
+    "postcss": "^8.4.49",
+    "rollup": "^4.53.3",
+    "rollup-plugin-peer-deps-external": "^2.2.4",
+    "rollup-plugin-postcss": "^4.0.2",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}
