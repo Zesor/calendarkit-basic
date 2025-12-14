@@ -6,7 +6,8 @@
 
 **Built with modern web technologies • Fully customizable • Production-ready**
 
-[View Demo](https://calendarkit.io) • [Documentation](https://calendarkit.io/docs) • [Report Bug](https://github.com/yourusername/calendarkit-basic/issues)
+[View Demo](https://calendarkit.io) • [Documentation](https://calendarkit.io/docs) • [Report Bug](https://github.com/Zesor/calendarkit-basic/issues)
+[See the pro version](https://calendarkit.io)
 
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
 [![npm version](https://badge.fury.io/js/calendarkit-basic.svg)](https://badge.fury.io/js/calendarkit-basic)
