@@ -12,23 +12,30 @@ interface MiniCalendarProps {
   onDateChange: (date: Date) => void;
   onViewChange?: (view: ViewType) => void;
   className?: string;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 export const MiniCalendar: React.FC<MiniCalendarProps> = ({
   currentDate,
   onDateChange,
   onViewChange,
-  className
+  className,
+  weekStartsOn = 0,
 }) => {
   const [viewDate, setViewDate] = React.useState(currentDate);
-  
+
   // Sync viewDate with currentDate when it changes externally
   React.useEffect(() => {
     setViewDate(currentDate);
   }, [currentDate]);
 
-  const days = React.useMemo(() => getMonthGrid(viewDate), [viewDate]);
-  const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const days = React.useMemo(() => getMonthGrid(viewDate, weekStartsOn), [viewDate, weekStartsOn]);
+
+  // Generate weekday labels based on weekStartsOn
+  const weekDays = React.useMemo(() => {
+    const allDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    return [...allDays.slice(weekStartsOn), ...allDays.slice(0, weekStartsOn)];
+  }, [weekStartsOn]);
 
   const handlePrev = () => {
     const newDate = subMonths(viewDate, 1);

@@ -33,9 +33,10 @@ export const useCalendarLogic = ({
   const [internalView, setInternalView] = useState<ViewType>('week');
   const [internalDate, setInternalDate] = useState(new Date());
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  
+
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [modalInitialDate, setModalInitialDate] = useState<Date | undefined>(undefined);
 
@@ -106,12 +107,17 @@ export const useCalendarLogic = ({
       if (onEventClick) {
           onEventClick(event);
       }
-      
-      if (!readOnly) {
-        setSelectedEvent(event);
-        setModalInitialDate(undefined);
-        setIsModalOpen(true);
-      }
+
+      // Open view modal for existing events
+      setSelectedEvent(event);
+      setModalInitialDate(undefined);
+      setIsViewModalOpen(true);
+  };
+
+  const handleEditFromView = () => {
+      // Close view modal and open edit modal
+      setIsViewModalOpen(false);
+      setIsModalOpen(true);
   };
 
   const handleCreateEvent = () => {
@@ -148,6 +154,8 @@ export const useCalendarLogic = ({
     setIsSidebarOpen,
     isModalOpen,
     setIsModalOpen,
+    isViewModalOpen,
+    setIsViewModalOpen,
     selectedEvent,
     modalInitialDate,
     handleViewChange,
@@ -159,6 +167,7 @@ export const useCalendarLogic = ({
     handleTimeSlotClick,
     handleEventClickInternal,
     handleCreateEvent,
+    handleEditFromView,
     handleModalSave,
     handleModalDelete
   };

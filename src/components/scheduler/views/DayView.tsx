@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { format, differenceInMinutes, isToday, isSameDay } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
-import { CalendarEvent } from '../types';
+import { CalendarEvent, ViewType } from '../types';
 import { cn } from '../utils';
+import { calculateEventPositions, getEventStyle } from '../lib/eventCollision';
 
 interface DayViewProps {
   currentDate: Date;
@@ -10,6 +11,11 @@ interface DayViewProps {
   onEventClick?: (event: CalendarEvent) => void;
   onTimeSlotClick?: (date: Date) => void;
   timezone?: string;
+  renderEvent?: (props: {
+    event: CalendarEvent;
+    view: ViewType;
+    onClick?: () => void;
+  }) => React.ReactNode;
 }
 
 export const DayView: React.FC<DayViewProps> = ({
@@ -17,7 +23,8 @@ export const DayView: React.FC<DayViewProps> = ({
   events,
   onEventClick,
   onTimeSlotClick,
-  timezone
+  timezone,
+  renderEvent,
 }) => {
   const hours = Array.from({ length: 24 }, (_, i) => i);
   const hourHeight = 80; // Larger height for Day View
@@ -42,14 +49,26 @@ export const DayView: React.FC<DayViewProps> = ({
     return isSameDay(zonedStart, currentDate);
   });
 
+  // Calculate positions for overlapping events
+  const positionedEvents = useMemo(
+    () => calculateEventPositions(dayEvents),
+    [dayEvents]
+  );
+
   return (
-    <div className="flex flex-col h-full bg-background border rounded-2xl overflow-hidden shadow-sm">
+    <div className="flex flex-col h-full bg-background border rounded-2xl overflow-hidden shadow-sm ring-1 ring-black/5 dark:ring-white/10">
         {/* Header */}
-        <div className="p-4 border-b bg-muted/30 text-center shrink-0 backdrop-blur-sm">
-            <h2 className="text-lg font-semibold">
-                {format(currentDate, 'EEEE, MMMM d, yyyy')}
-            </h2>
-            {isToday(currentDate) && <span className="text-xs font-medium bg-primary text-primary-foreground px-2 py-0.5 rounded ml-2">Today</span>}
+        <div className="p-4 border-b border-border/50 gradient-header text-center shrink-0">
+            <div className="flex items-center justify-center gap-3">
+                <h2 className="text-lg font-semibold text-foreground">
+                    {format(currentDate, 'EEEE, MMMM d, yyyy')}
+                </h2>
+                {isToday(currentDate) && (
+                    <span className="text-xs font-semibold bg-primary text-primary-foreground px-2.5 py-1 rounded-full shadow-md shadow-primary/25">
+                        Today
+                    </span>
+                )}
+            </div>
         </div>
 
         {/* Grid */}
@@ -110,7 +129,7 @@ export const DayView: React.FC<DayViewProps> = ({
                          );
                      })}
 
-                     {dayEvents.map(event => {
+                     {positionedEvents.map(({ event, column, totalColumns }) => {
                        const zonedStart = getZonedDate(event.start);
                        const zonedEnd = getZonedDate(event.end);
 
@@ -120,65 +139,82 @@ export const DayView: React.FC<DayViewProps> = ({
                        const height = (durationMinutes / 60) * hourHeight;
                        const isSmall = height < 50;
 
+                       // Calculate horizontal position for overlapping events
+                       const eventStyle = getEventStyle({ event, column, totalColumns });
+
                        return (
                          <div
                             key={`${event.id}-${currentDate.toISOString()}`}
-                            className="absolute left-2 right-2 z-10"
-                            style={{ top: `${top}px` }}
+                            className="absolute z-10 px-0.5"
+                            style={{
+                              top: `${top}px`,
+                              left: eventStyle.left,
+                              width: eventStyle.width,
+                              height: `${Math.max(height, 28)}px`,
+                            }}
                          >
-                            <div
-                                className={cn(
-                                    "rounded overflow-hidden cursor-pointer hover:brightness-95 border border-white/20 shadow-sm transition-all hover:z-10 hover:shadow-md",
-                                    !event.color && "bg-primary text-primary-foreground",
-                                    isSmall ? "px-3 py-1 flex items-center gap-2" : "px-3 py-2"
-                                )}
-                                style={{
-                                    height: `${Math.max(height, 28)}px`,
-                                    backgroundColor: event.color,
-                                    color: event.color ? '#fff' : undefined,
-                                }}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onEventClick?.(event);
-                                }}
-                            >
-                            {isSmall ? (
-                              <div className="flex items-center gap-2 text-sm">
-                                <span className="font-semibold truncate">{event.title}</span>
-                                <span className="text-xs opacity-80 whitespace-nowrap">
-                                  {format(zonedStart, 'h:mm')} - {format(zonedEnd, 'h:mm a')}
-                                </span>
+                            {renderEvent ? (
+                              <div
+                                className="h-full cursor-pointer"
+                                onClick={(e) => { e.stopPropagation(); onEventClick?.(event); }}
+                              >
+                                {renderEvent({ event, view: 'day', onClick: () => onEventClick?.(event) })}
                               </div>
                             ) : (
-                              <>
-                                <div className="font-semibold text-sm">{event.title}</div>
-                                <div className="text-xs opacity-90 mb-1">
-                                    {format(zonedStart, 'h:mm a')} - {format(zonedEnd, 'h:mm a')}
+                              <div
+                                  className={cn(
+                                      "h-full rounded-lg overflow-hidden cursor-pointer shadow-sm transition-all duration-150 hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] backdrop-blur-sm",
+                                      !event.color && "bg-primary text-primary-foreground",
+                                      isSmall ? "px-3 py-1 flex items-center gap-2" : "px-3 py-2"
+                                  )}
+                                  style={{
+                                      backgroundColor: event.color ? `${event.color}ee` : undefined,
+                                      color: event.color ? '#fff' : undefined,
+                                      borderLeft: `4px solid ${event.color ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.5)'}`,
+                                  }}
+                                  onClick={(e) => {
+                                      e.stopPropagation();
+                                      onEventClick?.(event);
+                                  }}
+                              >
+                              {isSmall ? (
+                                <div className="flex items-center gap-2 text-sm">
+                                  <span className="font-semibold truncate">{event.title}</span>
+                                  <span className="text-xs opacity-80 whitespace-nowrap">
+                                    {format(zonedStart, 'h:mm')} - {format(zonedEnd, 'h:mm a')}
+                                  </span>
                                 </div>
-                                {event.description && (
-                                    <div className="text-xs opacity-80 line-clamp-2">
-                                        {event.description}
-                                    </div>
-                                )}
-                              </>
+                              ) : (
+                                <>
+                                  <div className="font-semibold text-sm">{event.title}</div>
+                                  <div className="text-xs opacity-90 mb-1">
+                                      {format(zonedStart, 'h:mm a')} - {format(zonedEnd, 'h:mm a')}
+                                  </div>
+                                  {event.description && (
+                                      <div className="text-xs opacity-80 line-clamp-2">
+                                          {event.description}
+                                      </div>
+                                  )}
+                                </>
+                              )}
+                              </div>
                             )}
-                            </div>
                          </div>
                        );
                      })}
                      
                      {/* Current Time Indicator */}
                      {isToday(currentDate) && (
-                       <div 
+                       <div
                          className="absolute left-0 right-0 z-20 pointer-events-none flex items-center"
                          style={{
                            top: `${(zonedNow.getHours() * 60 + zonedNow.getMinutes()) / 60 * hourHeight}px`
                          }}
                        >
                          {/* Line */}
-                         <div className="h-[2px] w-full bg-primary shadow-[0_0_4px_rgba(var(--primary),0.5)]" />
+                         <div className="h-[2px] w-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.6)]" />
                          {/* Dot */}
-                         <div className="absolute -left-1.5 w-3 h-3 bg-primary rounded-full shadow-md ring-2 ring-background" />
+                         <div className="absolute -left-1.5 w-3 h-3 bg-primary rounded-full shadow-lg ring-2 ring-background pulse-dot" />
                        </div>
                      )}
                 </div>

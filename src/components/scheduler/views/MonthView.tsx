@@ -2,7 +2,7 @@ import React, { useMemo, useCallback } from 'react';
 import { format, isSameMonth, isToday } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { getMonthGrid } from '../lib/date';
-import { CalendarEvent } from '../types';
+import { CalendarEvent, ViewType } from '../types';
 import { cn } from '../utils';
 
 interface MonthViewProps {
@@ -11,27 +11,38 @@ interface MonthViewProps {
   onEventClick?: (event: CalendarEvent) => void;
   onDateClick?: (date: Date) => void;
   timezone?: string;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  renderEvent?: (props: {
+    event: CalendarEvent;
+    view: ViewType;
+    onClick?: () => void;
+  }) => React.ReactNode;
 }
 
 // Memoized Event Item Component for performance
 const EventItem = React.memo(({ event, onEventClick }: { event: CalendarEvent, onEventClick?: (e: CalendarEvent) => void }) => (
     <div
         className={cn(
-        "text-xs px-2 py-1.5 rounded-md truncate cursor-pointer shadow-sm border border-transparent hover:border-border/50 hover:shadow-md transition-all font-medium",
-        !event.color && "bg-primary/10 text-primary hover:bg-primary/20"
+          "text-xs px-2 py-1.5 rounded-lg truncate cursor-pointer transition-all duration-150 font-medium flex items-center gap-1.5 group",
+          "hover:scale-[1.02] hover:shadow-md active:scale-[0.98]",
+          !event.color && "bg-primary/10 text-primary hover:bg-primary/15"
         )}
         style={event.color ? {
-          backgroundColor: event.color,
-          color: '#fff',
-          borderLeft: `3px solid rgba(255,255,255,0.3)`
+          backgroundColor: `${event.color}15`,
+          color: event.color,
         } : undefined}
         onClick={(e) => {
-        e.stopPropagation();
-        onEventClick?.(event);
+          e.stopPropagation();
+          onEventClick?.(event);
         }}
         title={event.title}
     >
-        {event.title}
+        {/* Color bar indicator */}
+        <div
+          className="w-1 h-4 rounded-full shrink-0"
+          style={{ backgroundColor: event.color || 'hsl(var(--primary))' }}
+        />
+        <span className="truncate">{event.title}</span>
     </div>
 ));
 
@@ -42,10 +53,17 @@ export const MonthView: React.FC<MonthViewProps> = ({
   events,
   onEventClick,
   onDateClick,
-  timezone
+  timezone,
+  weekStartsOn = 0,
+  renderEvent,
 }) => {
-  const days = useMemo(() => getMonthGrid(currentDate), [currentDate]);
-  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const days = useMemo(() => getMonthGrid(currentDate, weekStartsOn), [currentDate, weekStartsOn]);
+
+  // Generate weekday labels based on weekStartsOn
+  const weekDays = useMemo(() => {
+    const allDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return [...allDays.slice(weekStartsOn), ...allDays.slice(0, weekStartsOn)];
+  }, [weekStartsOn]);
 
   // Timezone adjustment helper
   const getZonedDate = useCallback((date: Date) => {
@@ -72,11 +90,11 @@ export const MonthView: React.FC<MonthViewProps> = ({
   }, [events, getZonedDate]);
 
   return (
-    <div className="flex flex-col h-full bg-background border rounded-md overflow-hidden min-w-[800px] md:min-w-0">
+    <div className="flex flex-col h-full bg-background border rounded-2xl overflow-hidden min-w-[800px] md:min-w-0 shadow-sm ring-1 ring-black/5 dark:ring-white/10">
       {/* Header */}
-      <div className="grid grid-cols-7 border-b bg-muted/40 shrink-0">
+      <div className="grid grid-cols-7 border-b gradient-header shrink-0">
         {weekDays.map((day) => (
-          <div key={day} className="p-2 text-center text-sm font-medium text-muted-foreground border-r last:border-r-0">
+          <div key={day} className="p-3 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider border-r border-border/50 last:border-r-0">
             {day}
           </div>
         ))}
@@ -97,17 +115,16 @@ export const MonthView: React.FC<MonthViewProps> = ({
               key={cellId}
               id={cellId}
               className={cn(
-                "h-[120px] p-2 border-b border-r last:border-r-0 relative transition-colors hover:bg-muted/20 flex flex-col gap-1 overflow-hidden",
-                // Removed bg-muted/5 to have white background as requested
-                !isCurrentMonth && "text-muted-foreground",
-                isToday(day) && "bg-accent/10"
+                "h-[120px] p-2 border-b border-r border-border/50 last:border-r-0 relative transition-all duration-150 hover:bg-muted/30 flex flex-col gap-1 overflow-hidden cursor-pointer",
+                !isCurrentMonth && "text-muted-foreground bg-muted/20",
+                isToday(day) && "bg-primary/5"
               )}
               onClick={() => onDateClick?.(day)}
             >
               <div className="flex justify-between items-start">
                 <div className={cn(
-                  "text-sm font-medium w-7 h-7 flex items-center justify-center rounded-full",
-                  isToday(day) && "bg-primary text-primary-foreground"
+                  "text-sm font-medium w-7 h-7 flex items-center justify-center rounded-full transition-all",
+                  isToday(day) && "bg-primary text-primary-foreground shadow-md shadow-primary/25"
                 )}>
                   {format(day, 'd')}
                 </div>
@@ -132,11 +149,17 @@ export const MonthView: React.FC<MonthViewProps> = ({
                 } : undefined}
               >
                 {dayEvents.map(event => (
-                  <EventItem
-                    key={`${event.id}-${dayKey}`}
-                    event={event}
-                    onEventClick={onEventClick}
-                  />
+                  renderEvent ? (
+                    <div key={`${event.id}-${dayKey}`} onClick={(e) => { e.stopPropagation(); onEventClick?.(event); }}>
+                      {renderEvent({ event, view: 'month', onClick: () => onEventClick?.(event) })}
+                    </div>
+                  ) : (
+                    <EventItem
+                      key={`${event.id}-${dayKey}`}
+                      event={event}
+                      onEventClick={onEventClick}
+                    />
+                  )
                 ))}
               </div>
             </div>

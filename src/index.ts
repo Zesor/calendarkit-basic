@@ -1,7 +1,7 @@
 // Import global styles
 import './app/globals.css';
 
-// Export the main component
+// Export main component
 export { BasicScheduler, default } from './components/scheduler';
 
 // Export types
