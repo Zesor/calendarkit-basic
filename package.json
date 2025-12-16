@@ -1,6 +1,6 @@
 {
   "name": "calendarkit-basic",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A lightweight, performant React calendar component with Month, Week, and Day views",
   "main": "dist/index.js",
   "module": "dist/index.esm.js",
@@ -48,7 +48,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
-    "framer-motion": "^11.15.0",
+    "framer-motion": "^11.18.2",
     "lucide-react": "^0.469.0",
     "tailwind-merge": "^2.6.0"
   },

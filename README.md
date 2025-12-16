@@ -1,13 +1,12 @@
 <div align="center">
 
-# 📅 Basic Scheduler Calendar
+# Basic Scheduler Calendar
 
 ### A lightweight, performant React calendar component
 
 **Built with modern web technologies • Fully customizable • Production-ready**
 
-[View Demo](https://calendarkit.io) • [Documentation](https://calendarkit.io/docs) • [Report Bug](https://github.com/Zesor/calendarkit-basic/issues)
-[See the pro version](https://calendarkit.io)
+[View Demo](https://calendarkit.io) • [Documentation](https://calendarkit.io/docs) • [Report Bug](https://github.com/Zesor/calendarkit-basic/issues) • [See the pro version](https://calendarkit.io)
 
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
 [![npm version](https://badge.fury.io/js/calendarkit-basic.svg)](https://badge.fury.io/js/calendarkit-basic)
@@ -16,32 +15,32 @@
 
 ---
 
-## ✨ Features
+## Features
 
 <table>
 <tr>
 <td width="50%">
 
-### 📊 **Multiple Views**
+### Multiple Views
 Switch seamlessly between Month, Week, and Day views
 
-### 🎨 **Theme Support**
+### Theme Support
 Built-in dark mode with customizable CSS variables
 
-### 📱 **Mobile First**
-Responsive design with touch-optimized interactions
+### Mobile First
+Responsive design with swipe navigation and touch-optimized interactions
 
 </td>
 <td width="50%">
 
-### ⚡ **High Performance**
+### High Performance
 Virtualized rendering handles 10,000+ events smoothly
 
-### 🎯 **Event Management**
-Create, update, and delete events with ease
+### Event Overlap Detection
+Smart collision detection displays overlapping events side-by-side
 
-### 🏷️ **Calendar Filtering**
-Multiple calendars with toggle visibility
+### Custom Event Rendering
+Full control over event appearance with render props
 
 </td>
 </tr>
@@ -49,7 +48,7 @@ Multiple calendars with toggle visibility
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Installation
 
@@ -78,13 +77,13 @@ function MyCalendar() {
 
   return (
     <div style={{ height: "700px" }}>
-      <Scheduler
+      <BasicScheduler
         events={events}
         view={view}
         onViewChange={setView}
         date={date}
         onDateChange={setDate}
-        onEventCreate={(event) => setEvents([...events, event])}
+        onEventCreate={(event) => setEvents([...events, { ...event, id: crypto.randomUUID() }])}
         onEventUpdate={(updatedEvent) => {
           setEvents(events.map(e => e.id === updatedEvent.id ? updatedEvent : e));
         }}
@@ -99,30 +98,37 @@ function MyCalendar() {
 
 ---
 
-## 📖 Documentation
+## Documentation
 
 For complete documentation, including advanced usage, customization options, and API reference, visit:
 
-### **[📚 Full Documentation →](https://calendarkit.io/docs)**
+### [Full Documentation](https://calendarkit.io/docs)
 
 ---
 
-## 🎯 Core API
+## Core API
 
 ### Scheduler Component
 
 | Prop | Type | Required | Description |
 |------|------|----------|-------------|
-| `events` | `CalendarEvent[]` | ✅ | Array of events to display |
-| `view` | `'month' \| 'week' \| 'day'` | ✅ | Current view mode |
-| `onViewChange` | `(view: ViewType) => void` | ✅ | Callback when view changes |
-| `date` | `Date` | ✅ | Currently focused date |
-| `onDateChange` | `(date: Date) => void` | ✅ | Callback when date changes |
-| `calendars` | `Calendar[]` | ❌ | Calendar definitions for filtering |
-| `onCalendarToggle` | `(id: string, active: boolean) => void` | ❌ | Callback for calendar visibility |
-| `onEventCreate` | `(event: Partial<CalendarEvent>) => void` | ❌ | Callback when creating event |
-| `onEventUpdate` | `(event: CalendarEvent) => void` | ❌ | Callback when updating event |
-| `onEventDelete` | `(eventId: string) => void` | ❌ | Callback when deleting event |
+| `events` | `CalendarEvent[]` | Yes | Array of events to display |
+| `view` | `'month' \| 'week' \| 'day'` | No | Current view mode (default: 'week') |
+| `onViewChange` | `(view: ViewType) => void` | No | Callback when view changes |
+| `date` | `Date` | No | Currently focused date |
+| `onDateChange` | `(date: Date) => void` | No | Callback when date changes |
+| `calendars` | `Calendar[]` | No | Calendar definitions for filtering |
+| `onCalendarToggle` | `(id: string, active: boolean) => void` | No | Callback for calendar visibility |
+| `onEventCreate` | `(event: Partial<CalendarEvent>) => void` | No | Callback when creating event |
+| `onEventUpdate` | `(event: CalendarEvent) => void` | No | Callback when updating event |
+| `onEventDelete` | `(eventId: string) => void` | No | Callback when deleting event |
+| `onEventClick` | `(event: CalendarEvent) => void` | No | Callback when clicking an event |
+| `weekStartsOn` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | No | First day of week (0=Sunday, 1=Monday, etc.) |
+| `readOnly` | `boolean` | No | Disable event creation/editing |
+| `isLoading` | `boolean` | No | Show loading overlay |
+| `renderEvent` | `(props) => ReactNode` | No | Custom event renderer |
+| `renderEventForm` | `(props) => ReactNode` | No | Custom event form |
+| `theme` | `ThemeConfig` | No | Theme customization |
 
 ### Event Type
 
@@ -152,7 +158,103 @@ interface Calendar {
 
 ---
 
-## 🎨 Theming
+## New in v1.0.0
+
+### Event Overlap Detection
+
+Events scheduled at the same time are automatically displayed side-by-side with smart collision detection.
+
+```tsx
+// No configuration needed - works automatically!
+<BasicScheduler events={overlappingEvents} />
+```
+
+### Week Start Configuration
+
+Configure which day the week starts on:
+
+```tsx
+<BasicScheduler
+  weekStartsOn={1} // Monday
+  // 0 = Sunday (default)
+  // 1 = Monday
+  // 6 = Saturday
+/>
+```
+
+### Custom Event Renderer
+
+Full control over how events are displayed:
+
+```tsx
+<BasicScheduler
+  renderEvent={({ event, view, onClick }) => (
+    <div
+      onClick={onClick}
+      className="my-custom-event"
+      style={{ backgroundColor: event.color }}
+    >
+      <strong>{event.title}</strong>
+      {view !== 'month' && (
+        <span>{format(event.start, 'h:mm a')}</span>
+      )}
+    </div>
+  )}
+/>
+```
+
+### Loading States
+
+Built-in skeleton components for loading states:
+
+```tsx
+import { BasicScheduler, CalendarSkeleton } from "calendarkit-basic";
+
+function MyCalendar() {
+  const { events, isLoading } = useEvents();
+
+  if (isLoading) {
+    return <CalendarSkeleton />;
+  }
+
+  return <BasicScheduler events={events} />;
+}
+```
+
+Available skeleton components:
+- `CalendarSkeleton` - Full calendar skeleton
+- `MonthViewSkeleton` - Month view only
+- `WeekViewSkeleton` - Week view only
+- `DayViewSkeleton` - Day view only
+
+### Empty State
+
+Display a friendly message when there are no events:
+
+```tsx
+import { BasicScheduler, EmptyState } from "calendarkit-basic";
+
+function MyCalendar() {
+  const { events } = useEvents();
+
+  if (events.length === 0) {
+    return (
+      <EmptyState
+        title="No events yet"
+        description="Create your first event to get started"
+        actionLabel="Create Event"
+        onCreateEvent={() => openCreateModal()}
+      />
+    );
+  }
+
+  return <BasicScheduler events={events} />;
+}
+```
+
+---
+
+## Theming
 
 BasicScheduler uses CSS variables for easy theming. Customize by overriding these variables:
 
@@ -173,38 +275,82 @@ BasicScheduler uses CSS variables for easy theming. Customize by overriding thes
 }
 ```
 
-**[See full theming guide →](https://calendarkit.io/docs/theming)**
+**[See full theming guide](https://calendarkit.io/docs/theming)**
 
 ---
 
-## 🏗️ Project Structure
+## Examples
 
+### With Multiple Calendars
+
+```tsx
+const [calendars, setCalendars] = useState([
+  { id: "work", label: "Work", color: "#3b82f6", active: true },
+  { id: "personal", label: "Personal", color: "#10b981", active: true },
+  { id: "birthdays", label: "Birthdays", color: "#f59e0b", active: false },
+]);
+
+<BasicScheduler
+  events={events}
+  calendars={calendars}
+  onCalendarToggle={(id, active) => {
+    setCalendars(cals =>
+      cals.map(c => c.id === id ? { ...c, active } : c)
+    );
+  }}
+/>
 ```
-src/
-├── components/
-│   └── scheduler/
-│       ├── index.tsx              # Main Scheduler component
-│       ├── types.ts               # TypeScript definitions
-│       ├── components/
-│       │   ├── CalendarHeader.tsx # Navigation header
-│       │   ├── Sidebar.tsx        # Desktop sidebar
-│       │   ├── MobileBottomSheet.tsx # Mobile calendar access
-│       │   ├── MiniCalendar.tsx   # Date picker
-│       │   └── EventModal.tsx     # Event form
-│       ├── views/
-│       │   ├── MonthView.tsx      # Month grid view
-│       │   ├── WeekView.tsx       # Week timeline view
-│       │   └── DayView.tsx        # Day timeline view
-│       ├── hooks/
-│       │   └── useCalendarLogic.ts # Calendar state management
-│       └── lib/
-│           ├── date.ts            # Date utilities
-│           └── theme.ts           # Theme utilities
+
+### Read-Only Mode
+
+```tsx
+<BasicScheduler
+  events={events}
+  readOnly={true}
+/>
 ```
+
+### Week Starting on Monday
+
+```tsx
+<BasicScheduler
+  events={events}
+  weekStartsOn={1}
+/>
+```
+
+### With Loading State
+
+```tsx
+<BasicScheduler
+  events={events}
+  isLoading={isFetching}
+/>
+```
+
+**[More examples](https://calendarkit.io/docs)**
 
 ---
 
-## 🤝 Contributing
+## What's Included
+
+- **Month View** - Grid layout with event pills
+- **Week View** - Hourly timeline with overlap detection
+- **Day View** - Detailed single-day timeline
+- **Event CRUD** - Create, read, update, delete operations
+- **Event View Modal** - Read-only event details with edit/delete options
+- **Calendar Filters** - Toggle multiple calendar visibility
+- **Mobile Support** - Swipe navigation and bottom sheet
+- **Dark Mode** - Built-in theme switching
+- **TypeScript** - Full type definitions
+- **Virtualization** - Handles thousands of events
+- **Custom Rendering** - Bring your own event components
+- **Loading Skeletons** - Built-in loading states
+- **Empty States** - Friendly no-content messaging
+
+---
+
+## Contributing
 
 Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
 
@@ -232,62 +378,7 @@ npm run build
 
 ---
 
-## 🌟 Examples
-
-### With Multiple Calendars
-
-```tsx
-const [calendars, setCalendars] = useState([
-  { id: "work", label: "Work", color: "#3b82f6", active: true },
-  { id: "personal", label: "Personal", color: "#10b981", active: true },
-  { id: "birthdays", label: "Birthdays", color: "#f59e0b", active: false },
-]);
-
-<Scheduler
-  events={events}
-  calendars={calendars}
-  onCalendarToggle={(id, active) => {
-    setCalendars(cals =>
-      cals.map(c => c.id === id ? { ...c, active } : c)
-    );
-  }}
-  // ... other props
-/>
-```
-
-### Read-Only Mode
-
-```tsx
-<Scheduler
-  events={events}
-  view={view}
-  onViewChange={setView}
-  date={date}
-  onDateChange={setDate}
-  readOnly={true}
-/>
-```
-
-**[More examples →](https://calendarkit.io/docs)**
-
----
-
-## 📦 What's Included
-
-- ✅ **Month View** - Grid layout with scrollable event cells
-- ✅ **Week View** - Hourly timeline with drag handles
-- ✅ **Day View** - Detailed single-day timeline
-- ✅ **Event CRUD** - Create, read, update, delete operations
-- ✅ **Calendar Filters** - Toggle multiple calendar visibility
-- ✅ **Mobile Support** - Bottom sheet for mobile navigation
-- ✅ **Dark Mode** - Built-in theme switching
-- ✅ **TypeScript** - Full type definitions
-- ✅ **Virtualization** - Handles thousands of events
-- ✅ **Accessibility** - ARIA labels and keyboard navigation
-
----
-
-## 🔗 Links
+## Links
 
 - **Website:** [calendarkit.io](https://calendarkit.io)
 - **Documentation:** [calendarkit.io/docs](https://calendarkit.io/docs)
@@ -296,22 +387,22 @@ const [calendars, setCalendars] = useState([
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-## 💖 Support
+## Support
 
-If you find this project helpful, please consider giving it a ⭐️ on GitHub!
+If you find this project helpful, please consider giving it a star on GitHub!
 
 ---
 
 <div align="center">
 
-**Built with ❤️ by the CalendarKit Team**
+**Built with love by the CalendarKit Team**
 
-[Website](https://calendarkit.io) • [Docs](https://calendarkit.io/docs) • [GitHub](https://github.com/yourusername/calendarkit-basic)
+[Website](https://calendarkit.io) • [Docs](https://calendarkit.io/docs) • [GitHub](https://github.com/Zesor/calendarkit-basic)
 
 </div>

@@ -96,7 +96,7 @@ export default function Home() {
     <main className="min-h-screen p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">BasicScheduler</h1>
+          <h1 className="text-3xl font-bold mb-2">Basic Calendar Scheduler</h1>
           <p className="text-muted-foreground">
             A lightweight React calendar component with month, week, and day views.
           </p>

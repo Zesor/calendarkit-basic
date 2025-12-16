@@ -46,6 +46,8 @@ export interface CalendarProps {
   onEventDelete?: (eventId: string) => void;
   theme?: CalendarTheme;
   locale?: Locale; // from date-fns
+  /** Day the week starts on. 0 = Sunday (default), 1 = Monday */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   className?: string;
   readOnly?: boolean;
   calendars?: {
@@ -65,5 +67,11 @@ export interface CalendarProps {
     initialDate?: Date;
     onSave: (event: Partial<CalendarEvent>) => void;
     onDelete?: (eventId: string) => void;
+  }) => React.ReactNode;
+  /** Custom event renderer for all views */
+  renderEvent?: (props: {
+    event: CalendarEvent;
+    view: ViewType;
+    onClick?: () => void;
   }) => React.ReactNode;
 }

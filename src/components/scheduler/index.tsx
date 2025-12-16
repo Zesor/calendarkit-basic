@@ -6,11 +6,13 @@ import { MonthView } from './views/MonthView';
 import { WeekView } from './views/WeekView';
 import { DayView } from './views/DayView';
 import { EventModal } from '../EventModal';
+import { EventViewModal } from '../EventViewModal';
 import { MobileBottomSheet } from '../MobileBottomSheet';
 import { CalendarProps } from './types';
 import { cn } from './utils';
 import { getThemeStyles } from './lib/theme';
 import { useCalendarLogic } from './hooks/useCalendarLogic';
+import { useSwipeGesture } from './hooks/useSwipeGesture';
 import { Calendar } from 'lucide-react';
 
 export const BasicScheduler: React.FC<CalendarProps> = ({
@@ -26,11 +28,12 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
   className,
   theme,
   renderEventForm,
+  renderEvent,
   readOnly,
   calendars,
   onCalendarToggle,
   isLoading,
-
+  weekStartsOn = 0,
 }) => {
   const {
     view,
@@ -50,8 +53,11 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
     handleTimeSlotClick,
     handleEventClickInternal,
     handleCreateEvent,
+    handleEditFromView,
     handleModalSave,
-    handleModalDelete
+    handleModalDelete,
+    isViewModalOpen,
+    setIsViewModalOpen
   } = useCalendarLogic({
     events,
     view: controlledView,
@@ -66,6 +72,14 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
   });
 
   const [isMobileSheetOpen, setIsMobileSheetOpen] = React.useState(false);
+
+  // Swipe gesture for mobile navigation
+  const swipeRef = useSwipeGesture({
+    onSwipeLeft: handleNext,
+    onSwipeRight: handlePrev,
+    threshold: 50,
+    enabled: true,
+  });
 
   return (
     <div
@@ -88,15 +102,16 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
               isSidebarOpen ? "w-[256px]" : "w-0 overflow-hidden",
               "hidden md:block"
           )}>
-              <Sidebar 
-                  currentDate={currentDate} 
-                  onDateChange={handleDateChange} 
+              <Sidebar
+                  currentDate={currentDate}
+                  onDateChange={handleDateChange}
                   onViewChange={handleViewChange}
                   onEventCreate={handleCreateEvent}
                   className="w-full h-full border-r"
                   readOnly={readOnly}
                   calendars={calendars}
                   onCalendarToggle={onCalendarToggle}
+                  weekStartsOn={weekStartsOn}
               />
           </div>
 
@@ -106,37 +121,48 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
                       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                   </div>
               )}
-              <div className="flex-1 overflow-auto p-0 md:p-4 h-full"> 
+              <div ref={swipeRef} className="flex-1 overflow-auto p-0 md:p-4 h-full touch-pan-y">
                 <div className="h-full min-w-full">
-                      <div
-                          key={`${view}-${currentDate.toISOString()}`}
-                          className="h-full"
-                      >
-                          {view === 'month' && (
-                              <MonthView
-                              currentDate={currentDate}
-                              events={events}
-                              onEventClick={handleEventClickInternal}
-                              onDateClick={handleDateClick}
-                              />
-                          )}
-                          {view === 'week' && (
-                              <WeekView
-                              currentDate={currentDate}
-                              events={events}
-                              onEventClick={handleEventClickInternal}
-                              onTimeSlotClick={handleTimeSlotClick}
-                              />
-                          )}
-                          {view === 'day' && (
-                              <DayView
+                      <AnimatePresence mode="wait">
+                          <motion.div
+                              key={`${view}-${currentDate.toISOString()}`}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -10 }}
+                              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                              className="h-full"
+                          >
+                              {view === 'month' && (
+                                  <MonthView
+                                  currentDate={currentDate}
+                                  events={events}
+                                  onEventClick={handleEventClickInternal}
+                                  onDateClick={handleDateClick}
+                                  weekStartsOn={weekStartsOn}
+                                  renderEvent={renderEvent}
+                                  />
+                              )}
+                              {view === 'week' && (
+                                  <WeekView
                                   currentDate={currentDate}
                                   events={events}
                                   onEventClick={handleEventClickInternal}
                                   onTimeSlotClick={handleTimeSlotClick}
-                              />
-                          )}
-                      </div>
+                                  weekStartsOn={weekStartsOn}
+                                  renderEvent={renderEvent}
+                                  />
+                              )}
+                              {view === 'day' && (
+                                  <DayView
+                                      currentDate={currentDate}
+                                      events={events}
+                                      onEventClick={handleEventClickInternal}
+                                      onTimeSlotClick={handleTimeSlotClick}
+                                      renderEvent={renderEvent}
+                                  />
+                              )}
+                          </motion.div>
+                      </AnimatePresence>
                 </div>
               </div>
               
@@ -186,6 +212,16 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
           />
       )}
 
+      {/* Event View Modal - Read-only view with Edit/Delete options */}
+      <EventViewModal
+          isOpen={isViewModalOpen}
+          onClose={() => setIsViewModalOpen(false)}
+          event={selectedEvent}
+          onEdit={handleEditFromView}
+          onDelete={handleModalDelete}
+          readOnly={readOnly}
+      />
+
       {/* Mobile Bottom Sheet */}
       <MobileBottomSheet
           isOpen={isMobileSheetOpen}
@@ -202,6 +238,10 @@ export const BasicScheduler: React.FC<CalendarProps> = ({
 
 // Export types for consumers
 export type { CalendarEvent, ViewType, CalendarProps } from './types';
+
+// Export components
+export { CalendarSkeleton, MonthViewSkeleton, WeekViewSkeleton, DayViewSkeleton } from './components/Skeleton';
+export { EmptyState } from './components/EmptyState';
 
 // Default export
 export default BasicScheduler;

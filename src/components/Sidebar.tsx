@@ -19,6 +19,7 @@ interface SidebarProps {
     active?: boolean;
   }[];
   onCalendarToggle?: (calendarId: string, active: boolean) => void;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -29,7 +30,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   className,
   readOnly,
   calendars,
-  onCalendarToggle
+  onCalendarToggle,
+  weekStartsOn = 0,
 }) => {
   // Default demo data if no calendars provided
   const defaultCalendars = [
@@ -54,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      <MiniCalendar currentDate={currentDate} onDateChange={onDateChange} onViewChange={onViewChange} />
+      <MiniCalendar currentDate={currentDate} onDateChange={onDateChange} onViewChange={onViewChange} weekStartsOn={weekStartsOn} />
       <div className="flex-1 px-4 space-y-6 mt-4">
         {/* Calendars List */}
         <div>
