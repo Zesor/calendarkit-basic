@@ -4,7 +4,6 @@ import { CalendarEvent } from './scheduler/types';
 import { format } from 'date-fns';
 import { X, Clock, CalendarDays, FileText, Pencil, Trash2 } from 'lucide-react';
 import { Button } from './ui/button';
-import { cn } from './scheduler/utils';
 
 interface EventViewModalProps {
   isOpen: boolean;

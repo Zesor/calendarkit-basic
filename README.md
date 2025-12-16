@@ -243,7 +243,7 @@ function MyCalendar() {
         title="No events yet"
         description="Create your first event to get started"
         actionLabel="Create Event"
-        onAction={() => openCreateModal()}
+        onCreateEvent={() => openCreateModal()}
       />
     );
   }

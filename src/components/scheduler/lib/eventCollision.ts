@@ -7,19 +7,6 @@ export interface PositionedEvent {
 }
 
 /**
- * Checks if two events overlap in time
- */
-function eventsOverlap(a: CalendarEvent, b: CalendarEvent): boolean {
-  const aStart = new Date(a.start).getTime();
-  const aEnd = new Date(a.end).getTime();
-  const bStart = new Date(b.start).getTime();
-  const bEnd = new Date(b.end).getTime();
-
-  // Events overlap if one starts before the other ends
-  return aStart < bEnd && bStart < aEnd;
-}
-
-/**
  * Groups overlapping events together
  * Events in the same group all overlap with at least one other event in the group
  */
